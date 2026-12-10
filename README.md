@@ -1,56 +1,51 @@
-# Welcome to your Expo app 👋
+# Kotoba Blocks 🧱
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A Japanese sentence-building puzzle game. Study a real Japanese sentence as word blocks, then rebuild it by tapping the blocks in order — under a clock, with hearts, combos and Balatro-style payout theatre. Built with Expo (React Native), targeting Android first.
 
-## Get started
+**v0.3.0**
 
-1. Install dependencies
+## The loop
 
-   ```bash
-   npm install
-   ```
+- **PLAY** — three difficulty doors (ゆっくり / ふつう / いそぐ: more score, fewer hearts, faster clocks; N4 sentences mix in as difficulty allows). 10 rounds per run: study untimed (you press READY), then build against the clock. Wrong taps cost time and file the word into your **Notes**.
+- **Tutorial** — first open walks you through three guided solves (glow-assisted → hint button → solo). Replayable any time from Home or Settings.
+- **Collection** — every sentence in the 35,070-sentence bank. Discovered sentences (solved ones) show their English and open into the proper block order; the rest are locked silhouettes. 13 milestone badges.
+- **Recall (おもいだす)** — a quiz mode on your discovered sentences: pick which of 3 block orders rebuilds the English prompt. Same scoring economy, no clock.
+- **Notes (SRS)** — wrong taps auto-save the word with its sentence; a Leitner-box review (0/1/2/4/7/15 days) drills them.
+- **Share** — the run summary renders as a shareable card (PNG on device, download on web).
 
-2. Start the app
+## Stack
 
-   ```bash
-   npx expo start
-   ```
+Expo SDK 58 · React Native 0.88 · React 19 · expo-router · zustand (persisted via AsyncStorage) · Reanimated 4 · TypeScript.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+npm install
+npx expo start          # dev server (Expo Go works for the JS-only features)
+npx tsc --noEmit        # typecheck
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+The sentence data lives in `src/assets/data/sentences.{n5,n4}.json` (35,070 real Tatoeba sentences, CC BY 2.0 FR attribution in Settings).
 
-### Other setup steps
+## Development
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+`scripts/` holds the data pipeline and the verification rigs:
 
-## Learn more
+- **Data pipeline** — `bank-fix.js` (romaji/gloss repair pass), `bank-ship.js` (emits the shipped asset from the masters in `scripts/banks-fixed/`), `bank-qc.js --strict` (7 hard quality gates), `bank-dup-sim.js` (proves every sentence completable), `sd-deal.js` (offline deal predictor).
+- **Rigs** — `test-fixed-stage.sh`, `test-sweep-{a,b,c}.sh`, `test-share.sh`, `test-android-frames.sh`, `test-features.sh` (~680 runtime checks total). They build/serve the web export (`rm -rf dist && npx expo export --platform web`), drive it with real pointer events and assert geometry, behavior, persistence and the new features. Run one:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+bash scripts/test-fixed-stage.sh
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Rigs assume the repo layout (paths are repo-relative). Screenshots/probes are written next to the scripts (gitignored).
 
-## Join the community
+## Conventions (see `AGENTS.md` too)
 
-Join our community of developers creating universal apps.
+- Every tunable number lives in `src/game/balance.ts`. Pure game logic in `src/game/` (no React); screens are feel.
+- Never-starve wrap rows; visibility flips are styling-only; the bank never moves under a tap.
+- New behavior gets a rig check.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Data license
+
+Sentences: [Tatoeba Project](https://tatoeba.org) (CC BY 2.0 FR). Vocabulary list: elzup/jlpt-word-list (MIT). Full credits ship in Settings.
